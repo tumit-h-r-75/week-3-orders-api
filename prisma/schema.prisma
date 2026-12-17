@@ -87,12 +87,15 @@ model ProductCategory {
 }
 
 model Order {
-  id         Int         @id @default(autoincrement())
-  customerId Int         @map("customer_id")
-  status     OrderStatus @default(PENDING)
-  totalCents Int         @map("total_cents")
-  createdAt  DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt  DateTime    @updatedAt @map("updated_at") @db.Timestamptz(3)
+  id             Int         @id @default(autoincrement())
+  customerId     Int         @map("customer_id")
+  status         OrderStatus @default(PENDING)
+  totalCents     Int         @map("total_cents")
+  // sent by the client in the Idempotency-Key header so a retried POST
+  // doesn't create the same order twice
+  idempotencyKey String?     @unique @map("idempotency_key")
+  createdAt      DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime    @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   customer User        @relation(fields: [customerId], references: [id], onDelete: Restrict)
   items    OrderItem[]
