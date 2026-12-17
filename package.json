@@ -20,7 +20,8 @@
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
     "db:seed": "prisma db seed",
-    "db:studio": "prisma studio"
+    "db:studio": "prisma studio",
+    "reports": "docker compose exec -T postgres psql -U orders -d orders -P pager=off -f - < sql/reports.sql"
   },
   "dependencies": {
     "@nestjs/common": "^12.0.1",
