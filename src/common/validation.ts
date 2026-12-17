@@ -1,7 +1,7 @@
 import {
   HttpStatus,
   UnprocessableEntityException,
-  ValidationError,
+  type ValidationError,
   ValidationPipe,
 } from '@nestjs/common';
 import type { FieldErrorDto } from './dto/error-response.dto.js';
