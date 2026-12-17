@@ -1,0 +1,106 @@
+$ npx tsx mongo/catalog-demo.ts
+
+
+1) One product document (variants embedded, category referenced by id):
+{
+  "_id": "6b23a715b91e64f10c9ad6a1",
+  "sku": "TSH-BASIC",
+  "name": "Basic cotton T-shirt",
+  "priceCents": 45000,
+  "category": "6b23a715b91e64f10c9ad69f",
+  "tags": [
+    "cotton",
+    "summer"
+  ],
+  "specs": {
+    "material": "100% cotton",
+    "fit": "regular"
+  },
+  "variants": [
+    {
+      "sku": "TSH-BLK-M",
+      "color": "black",
+      "size": "M",
+      "stock": 12,
+      "_id": "6b23a715b91e64f10c9ad6a2"
+    },
+    {
+      "sku": "TSH-BLK-L",
+      "color": "black",
+      "size": "L",
+      "stock": 0,
+      "_id": "6b23a715b91e64f10c9ad6a3"
+    },
+    {
+      "sku": "TSH-WHT-M",
+      "color": "white",
+      "size": "M",
+      "stock": 7,
+      "_id": "6b23a715b91e64f10c9ad6a4"
+    }
+  ],
+  "createdAt": "2026-12-17T09:10:45.843Z",
+  "updatedAt": "2026-12-17T09:10:45.843Z",
+  "__v": 0
+}
+
+2) Validation error from Mongoose (nothing was saved):
+[
+  "Path `name` (`X`, length 1) is shorter than the minimum allowed length (2).",
+  "priceCents must be at least 1"
+]
+
+3) Clothing products with populate("category"):
+[
+  {
+    "_id": "6b23a715b91e64f10c9ad6a1",
+    "sku": "TSH-BASIC",
+    "name": "Basic cotton T-shirt",
+    "priceCents": 45000,
+    "category": {
+      "_id": "6b23a715b91e64f10c9ad69f",
+      "name": "Clothing",
+      "slug": "clothing"
+    }
+  },
+  {
+    "_id": "6b23a715b91e64f10c9ad6a5",
+    "sku": "HOOD-ZIP",
+    "name": "Zip hoodie",
+    "priceCents": 120000,
+    "category": {
+      "_id": "6b23a715b91e64f10c9ad69f",
+      "name": "Clothing",
+      "slug": "clothing"
+    }
+  }
+]
+
+4) Products with a black M variant in stock ($elemMatch):
+[
+  {
+    "_id": "6b23a715b91e64f10c9ad6a1",
+    "sku": "TSH-BASIC",
+    "name": "Basic cotton T-shirt"
+  }
+]
+
+5) Sell one TSH-BLK-M and one TSH-BLK-L (stock 0):
+{
+  "TSH-BLK-M modified": 1,
+  "TSH-BLK-L modified": 0
+}
+
+6) Products and stock per category (aggregate + $lookup):
+[
+  {
+    "totalStock": 22,
+    "category": "Clothing",
+    "products": 2
+  },
+  {
+    "totalStock": 30,
+    "category": "Electronics",
+    "products": 1
+  }
+]
