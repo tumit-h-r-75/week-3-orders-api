@@ -1,0 +1,40 @@
+$ npm run explain   (101,005 orders, BEFORE the index migration)
+
+Customer 42, latest 20 orders
+                                                     QUERY PLAN                                                     
+--------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=2018.92..2018.97 rows=20 width=20) (actual time=9.813..9.819 rows=20 loops=1)
+   Buffers: shared hit=749
+   ->  Sort  (cost=2018.92..2020.18 rows=502 width=20) (actual time=9.810..9.813 rows=20 loops=1)
+         Sort Key: created_at DESC, id DESC
+         Sort Method: top-N heapsort  Memory: 27kB
+         Buffers: shared hit=749
+         ->  Seq Scan on orders  (cost=0.00..2005.56 rows=502 width=20) (actual time=0.025..9.522 rows=508 loops=1)
+               Filter: (customer_id = 42)
+               Rows Removed by Filter: 100497
+               Buffers: shared hit=743
+ Planning:
+   Buffers: shared hit=113
+ Planning Time: 2.100 ms
+ Execution Time: 10.045 ms
+(14 rows)
+
+Offset pagination, page 4500 (OFFSET 89980)
+                                                                   QUERY PLAN                                                                    
+-------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=3005.19..3005.85 rows=20 width=20) (actual time=27.934..27.943 rows=20 loops=1)
+   ->  Index Scan Backward using orders_pkey on orders  (cost=0.29..3373.37 rows=101005 width=20) (actual time=0.058..22.632 rows=90000 loops=1)
+ Planning Time: 0.089 ms
+ Execution Time: 27.993 ms
+(4 rows)
+
+Cursor pagination, same rows (WHERE id <  11027 )
+                                                                QUERY PLAN                                                                 
+-------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.29..1.02 rows=20 width=20) (actual time=0.037..0.045 rows=20 loops=1)
+   ->  Index Scan Backward using orders_pkey on orders  (cost=0.29..412.92 rows=11293 width=20) (actual time=0.036..0.042 rows=20 loops=1)
+         Index Cond: (id < 11027)
+ Planning Time: 0.162 ms
+ Execution Time: 0.080 ms
+(5 rows)
+

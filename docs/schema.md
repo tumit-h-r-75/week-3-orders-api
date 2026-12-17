@@ -98,8 +98,8 @@ silently breaking history. Order items are `ON DELETE CASCADE` from their order.
 | --- | --- |
 | `20261217085445_init` | all tables, keys, relations |
 | `20261217085459_add_check_constraints` | hand-written CHECK constraints |
-| `20261217091200_add_order_idempotency_key` | `orders.idempotency_key` + unique index, for safe retries of `POST /orders` |
-| `*_add_orders_customer_created_at_index` | composite index for "a customer's latest orders" (see `docs/proof/explain.md`) |
+| `20261217090200_add_order_idempotency_key` | `orders.idempotency_key` + unique index, for safe retries of `POST /orders` |
+| `20261217090821_add_orders_customer_created_at_index` | composite index for "a customer's latest orders" (see `docs/proof/explain.md`) |
 
 `npx prisma migrate dev` creates a migration from schema changes during development;
 `npx prisma migrate deploy` only applies the committed migrations (that's what a server runs).
