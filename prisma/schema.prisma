@@ -1,0 +1,118 @@
+// Shop schema for the Week 3 Orders API.
+// Tables use snake_case names (@@map / @map) so raw SQL reads naturally.
+// CHECK constraints can't be written here, they live in a hand-written migration.
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "esm"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum OrderStatus {
+  PENDING
+  PAID
+  SHIPPED
+  CANCELLED
+}
+
+model User {
+  id        Int       @id @default(autoincrement())
+  email     String    @unique
+  name      String
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(3)
+
+  profile Profile?
+  orders  Order[]
+
+  @@map("users")
+}
+
+// one-to-one with User
+model Profile {
+  id      Int     @id @default(autoincrement())
+  userId  Int     @unique @map("user_id")
+  phone   String?
+  address String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("profiles")
+}
+
+model Category {
+  id   Int    @id @default(autoincrement())
+  name String @unique
+  slug String @unique
+
+  products ProductCategory[]
+
+  @@map("categories")
+}
+
+model Product {
+  id          Int       @id @default(autoincrement())
+  sku         String    @unique
+  name        String
+  description String?
+  // money is stored as whole cents to avoid floating point problems
+  priceCents  Int       @map("price_cents")
+  stock       Int       @default(0)
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt   DateTime? @map("deleted_at") @db.Timestamptz(3)
+
+  categories ProductCategory[]
+  orderItems OrderItem[]
+
+  @@map("products")
+}
+
+// join table for the many-to-many between products and categories
+model ProductCategory {
+  productId  Int @map("product_id")
+  categoryId Int @map("category_id")
+
+  product  Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  category Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@id([productId, categoryId])
+  @@index([categoryId])
+  @@map("product_categories")
+}
+
+model Order {
+  id         Int         @id @default(autoincrement())
+  customerId Int         @map("customer_id")
+  status     OrderStatus @default(PENDING)
+  totalCents Int         @map("total_cents")
+  createdAt  DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime    @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  customer User        @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  items    OrderItem[]
+
+  @@map("orders")
+}
+
+model OrderItem {
+  id             Int @id @default(autoincrement())
+  orderId        Int @map("order_id")
+  productId      Int @map("product_id")
+  quantity       Int
+  // price copied from the product when the order was placed, so later
+  // price changes don't rewrite old orders
+  unitPriceCents Int @map("unit_price_cents")
+
+  order   Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Restrict)
+
+  @@unique([orderId, productId])
+  @@index([productId])
+  @@map("order_items")
+}
