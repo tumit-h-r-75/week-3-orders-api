@@ -1,0 +1,9 @@
+$ npx tsx scripts/n-plus-one.ts   (1000 seeded orders)
+
+naive: 50 orders + customer per order         51 queries  231.4 ms
+fixed: include customer                        2 queries  18.5 ms
+API list query (select + _count)               2 queries  20.0 ms
+
+SQL for the fixed version:
+  [sql] SELECT "public"."orders"."id", "public"."orders"."customer_id", "public"."orders"."status"::text, "public"."orders"."total_cents", "public".
+  [sql] SELECT "public"."users"."id", "public"."users"."name" FROM "public"."users" WHERE "public"."users"."id" IN ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$

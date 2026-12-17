@@ -1,0 +1,23 @@
+$ npx tsx scripts/transaction-demo.ts   (API running, fresh seed)
+
+1) One product is short on stock -> nothing is saved
+   before: product 1 stock=5, product 2 stock=1, orders=1000, items=2526
+   POST /v1/orders (A x2, B x3) -> 409 Not enough stock for product 2
+   after:  product 1 stock=5, product 2 stock=1, orders=1000, items=2526
+   product 1 was lowered first inside the transaction, then the rollback put it back
+
+2) Same thing WITHOUT a transaction (two separate statements)
+   lowered A by 2, then B failed (rows updated: 0)
+   product 1 stock is now 3: 2 items "sold" with no order. That's the bug a transaction prevents.
+   (stock reset to 5)
+
+3) Two customers buy the last item at the same moment
+   results: 201, 409  -> stock now 0
+
+4) 10 buyers, only 3 left
+   201 Created: 3, 409 Not enough stock: 7, stock now 0 (never negative)
+
+5) Client retries with the same Idempotency-Key (sent twice at once)
+   responses: 201 order #1005, 201 order #1005
+   orders created: 1, product 1 stock: 5 -> 4
+
